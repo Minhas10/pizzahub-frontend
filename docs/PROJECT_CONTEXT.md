@@ -16,7 +16,7 @@ Client: Next.js 16.5.0 App Router (JavaScript/JSX, `cacheComponents`,
 client + JWT plugin, Framer Motion, lucide-react/react-icons.
 Auth (since 2026-12-14 move): Better Auth 1.7 in this repo's Next route
 handler `src/app/api/auth/[...all]/route.js` (`toNextJsHandler`, config
-`src/app/lib/auth.js`, mongo singleton `src/app/lib/db.js`; mongodbAdapter +
+`src/app/lib/auth.js` (Mongo singleton inlined there); mongodbAdapter +
 `jwt()` + `nextCookies()` plugins) — the only Next API route.
 Server (`../pizzahub-server`): Express 5, MongoDB driver 7, `jose` JWKS
 verification against `<CLIENT_URL>/api/auth/jwks`, `multer`, Stripe SDK 23.
@@ -41,7 +41,7 @@ DashboardShell, ProfileSettings, GoogleSignInButton, ThemeToggle, Toaster,
 Reveal, ui/), `context/AuthContext.jsx`, `lib/{api,auth-client,
 getTokenFromClient,auth,db}.js` (auth/db server-only), `api/auth/[...all]/route.js`,
 `protected/ProtectedRoute.jsx`, `not-found.js`.
-Server: `index.js` (all business routes), `db.js`, `vercel.json` (no `auth.js` anymore).
+Server: `index.js` (all business routes + inlined Mongo connection/collections; no `db.js`/`auth.js` anymore), `seed.js`, `vercel.json`.
 
 ## Database design
 See server README "Collections". Key rules: new items `pending`; only
@@ -123,7 +123,7 @@ Auth moved to Next route handler at owner's request (2026-12-14; deviates
 from assignment §2 Express-only rule — owner decision, documented);
 business APIs remain Express-only; Better Auth JWT plugin with JWKS served
 by Next, verified by Express; single cached MongoClient per process
-(auth in Next `lib/db.js`, APIs in server `db.js`, same DB — TopologyClosed);
+(auth in Next `lib/auth.js`, APIs in server `index.js`, same DB - TopologyClosed);
 subscription (not one-time) Premium with direct Stripe
 retrieval + sync-before-premium-ops (no webhooks — changes detected at
 sync time, documented limitation); server throws on one-time Stripe price

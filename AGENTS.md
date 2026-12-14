@@ -39,7 +39,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Auth and API wiring
 
-- Better Auth lives in this repo's **Next.js route handler** (`src/app/api/auth/[...all]/route.js` → `toNextJsHandler(auth)`; config `src/app/lib/auth.js`, Mongo singleton `src/app/lib/db.js`, `jwt()`+`nextCookies()` plugins) — moved here at the owner's request 2026-12-14 (deviates from the assignment's original Express-only rule; owner decision). Browser client: `src/app/lib/auth-client.js` (same-origin default `/api/auth`, `jwtClient()`, credentials included). This is the ONLY Next API route; all business APIs stay on Express, which verifies JWTs against `<CLIENT_URL>/api/auth/jwks`.
+- Better Auth lives in this repo's **Next.js route handler** (`src/app/api/auth/[...all]/route.js` → `toNextJsHandler(auth)`; config + Mongo singleton inlined in `src/app/lib/auth.js`, `jwt()`+`nextCookies()` plugins) — moved here at the owner's request 2026-12-14 (deviates from the assignment's original Express-only rule; owner decision). Browser client: `src/app/lib/auth-client.js` (same-origin default `/api/auth`, `jwtClient()`, credentials included). This is the ONLY Next API route; all business APIs stay on Express, which verifies JWTs against `<CLIENT_URL>/api/auth/jwks`.
 - `src/app/lib/api.js#apiFetch` centralizes HTTP (JWT via `getTokenFromClient()` → `authClient.token()`, `Authorization: Bearer`); `getMe()`, `dashboardPathFor(role)`, `uploadImage()` (server ImgBB endpoint) live there too.
 - `AuthContext` merges the Better Auth session with `GET /api/me` (trusted DB role/plan/blocked). Never trust frontend role/plan.
 - Signup compresses the optional avatar to 128px JPEG data URL (cookie-size constraint) — don't store large originals in `user.image`.

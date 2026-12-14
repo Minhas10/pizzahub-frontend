@@ -34,7 +34,7 @@ Current structure (best fit for this route's architecture + Cache Components):
 No `use(params)` / `use(use(params))` remains anywhere in the codebase.
 
 ## Auth flow
-Sign up/in (email+password with password rules, or Google) go to Better Auth in this repo's Next.js route handler (`/api/auth/*`, same-origin; config in `src/app/lib/auth.js`, Mongo singleton in `src/app/lib/db.js`). After login the client fetches `GET /api/me` on Express (which verifies the JWT against this origin's JWKS at `/api/auth/jwks`) to get the trusted DB role, then redirects to `/dashboard` → role dashboard. Public signup can only create `customer`/`vendor` (auth hook forces anything else to `customer`); admins are promoted in MongoDB (see server README). Google authorized redirect: `<client-origin>/api/auth/callback/google`.
+Sign up/in (email+password with password rules, or Google) go to Better Auth in this repo's Next.js route handler (`/api/auth/*`, same-origin; config + Mongo singleton in `src/app/lib/auth.js`). After login the client fetches `GET /api/me` on Express (which verifies the JWT against this origin's JWKS at `/api/auth/jwks`) to get the trusted DB role, then redirects to `/dashboard` → role dashboard. Public signup can only create `customer`/`vendor` (auth hook forces anything else to `customer`); admins are promoted in MongoDB (see server README). Google authorized redirect: `<client-origin>/api/auth/callback/google`.
 
 ## Deployment
 Deploy to Vercel; set `NEXT_PUBLIC_SERVER_URL` to the deployed Express server origin and the server-side auth/Mongo env vars above (`BETTER_AUTH_URL`/`CLIENT_URL` = this client's deployed origin). Google OAuth authorized redirect must include `<client-origin>/api/auth/callback/google`.

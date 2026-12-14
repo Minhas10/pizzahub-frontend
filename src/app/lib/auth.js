@@ -7,7 +7,16 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
-import { mongoClient, dbName } from "./db.js";
+import { MongoClient } from "mongodb";
+
+// Mongo connection inlined (was lib/db.js): single cached MongoClient on
+// globalThis so Next dev/serverless reuse never creates a client per request.
+const mongoUri = process.env.MONGODB_URI;
+if (!mongoUri) throw new Error("MONGODB_URI is not set on the client server (Next) env");
+const g = globalThis;
+if (!g._pizzaNextMongoClient) g._pizzaNextMongoClient = new MongoClient(mongoUri, { maxPoolSize: 10 });
+const mongoClient = g._pizzaNextMongoClient;
+const dbName = process.env.MONGODB_DB || "groupdb";
 
 const db = mongoClient.db(dbName);
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:3000";
