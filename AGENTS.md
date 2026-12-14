@@ -20,7 +20,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## What this is
 
-- **PizzaHub** — pizza ordering & delivery platform. This repo (`pizzahub-client`) is the Next.js 16.5 App Router frontend (JavaScript/JSX, `@/*` → `src/*`). The separate Express server in sibling `../pizzahub-server` provides ALL application APIs. There are **no Next.js API routes** — do not add `src/app/api`.
+- **PizzaHub** — pizza ordering & delivery platform. This repo (`pizzahub-client`) is the Next.js 16.5 App Router frontend (JavaScript/JSX, `@/*` → `src/*`). The separate Express server in sibling `../pizzahub-server` provides all business APIs. The **only** Next.js API route is the Better Auth handler (`src/app/api/auth/[...all]`, owner's decision 2026-12-14) — do not add other `src/app/api` routes.
 - Trust the code/README/docs over legacy names (package name `assignment-8`; old "Kallyan/events" text was replaced 2026-12-14). Roles everywhere: `customer | vendor | admin`.
 - Read `docs/PROJECT_CONTEXT.md` (maintained, verified 2026-12-14) and both READMEs before substantial work; update them after changes.
 
@@ -39,11 +39,11 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Auth and API wiring
 
-- Better Auth lives on the **Express server** (`../pizzahub-server/auth.js`, handler `app.all("/api/auth/*splat", toNodeHandler(auth))`, `jwt()` plugin). Browser client: `src/app/lib/auth-client.js` with `baseURL=NEXT_PUBLIC_SERVER_URL`, `jwtClient()`, credentials included. There is no Next auth route anymore.
+- Better Auth lives in this repo's **Next.js route handler** (`src/app/api/auth/[...all]/route.js` → `toNextJsHandler(auth)`; config `src/app/lib/auth.js`, Mongo singleton `src/app/lib/db.js`, `jwt()`+`nextCookies()` plugins) — moved here at the owner's request 2026-12-14 (deviates from the assignment's original Express-only rule; owner decision). Browser client: `src/app/lib/auth-client.js` (same-origin default `/api/auth`, `jwtClient()`, credentials included). This is the ONLY Next API route; all business APIs stay on Express, which verifies JWTs against `<CLIENT_URL>/api/auth/jwks`.
 - `src/app/lib/api.js#apiFetch` centralizes HTTP (JWT via `getTokenFromClient()` → `authClient.token()`, `Authorization: Bearer`); `getMe()`, `dashboardPathFor(role)`, `uploadImage()` (server ImgBB endpoint) live there too.
 - `AuthContext` merges the Better Auth session with `GET /api/me` (trusted DB role/plan/blocked). Never trust frontend role/plan.
 - Signup compresses the optional avatar to 128px JPEG data URL (cookie-size constraint) — don't store large originals in `user.image`.
-- Client env: only `NEXT_PUBLIC_SERVER_URL` (+ optional `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`). Secrets live only in `../pizzahub-server/.env`. DB: `groupdb`; Better Auth user collection is `user`.
+- Client env: browser-safe `NEXT_PUBLIC_SERVER_URL` (+ optional `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`) plus **server-side Next** vars for auth (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `CLIENT_URL`, `MONGODB_URI`, `MONGODB_DB`, `GOOGLE_CLIENT_ID/SECRET` — never `NEXT_PUBLIC_`). Stripe/ImgBB secrets live only in `../pizzahub-server/.env`. DB: `groupdb`; Better Auth user collection is `user`. Google redirect: `<client-origin>/api/auth/callback/google`.
 
 ## Business invariants (do not weaken)
 
