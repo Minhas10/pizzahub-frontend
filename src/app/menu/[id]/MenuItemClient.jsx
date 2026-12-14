@@ -11,12 +11,8 @@ import { apiFetch } from "@/app/lib/api";
 import { inputCls } from "@/app/components/DashboardShell";
 import { toast } from "@/app/components/Toaster";
 
-export default function MenuItemClient({ id }) {
-  // Cache Components: params access must sit inside a Suspense boundary.
-  return <Suspense fallback={<div className="py-24 text-center text-sm text-[var(--color-text-muted)]">Loading pizza…</div>}><MenuItemInner params={params} /></Suspense>;
-}
 
-function MenuItemInner({ params }) {
+export default function MenuItemClient({ id }) {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [item, setItem] = useState(null); const [error, setError] = useState(""); const [loading, setLoading] = useState(true);
